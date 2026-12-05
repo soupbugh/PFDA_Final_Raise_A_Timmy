@@ -1,53 +1,143 @@
-import pygame 
+import pygame
+
+
+class Item():
+    def __init__(self, x, y, health, hunger, image_name):
+        self.health = health
+        self.hunger = hunger
 
 #create character class for timmy. he will have values such as health and hunger. if they reach 0 the game ends.
-class Timmy():
-    def __init__(self, size, health=16, hunger=16):
-        self.size = size
-        self.health = health
-        self.hunger = hunger
+class Pet(pygame.sprite.Sprite):
+
+    def __init__(self):
+        #self.size = size
+        #self.health = health
+        #self.hunger = hunger
         #starting health and hunger at 16 (max), hunger bar shows its lower by every 1/4. 0 is game over. 
         #hunger and health have to go down naturally. Or if hunger is 0 health goes down quicker. 
-        self.image = pygame.image.load("temp_timmy.png")
-        self.rect = self.image.get_rect()
-        self.center = (960,540)
+        self.LEFT_KEY, self.RIGHT_KEY, self.FACING_LEFT = False, False, False
+        self.load_frames()
+        self.rect = self.idle_frames_left[0].get_rect() #gets rect of one of the sprites
+        self.rect.midbottom = (0, 0) #start position 
+        self.current_frame = 0
+        self.last_updated = 0
+        self.velocity = 0
+        self.state = "idle"
+        self.current_image = self.idle_frames_left[0]
+
+    def draw(self, display):
+        display.blit(self.current_image, self.rect)
 
 
-#create food class, for now only one kind of food will be available. Hunger goes up by 2-4.
-class Food():
-    def __init__(self, health, hunger):
-        self.health = health
-        self.hunger = hunger
+    def update(self):
+        self.velocity = 0
+        if self.LEFT_KEY: #curently set to when left key is touched, Timmy moves
+            self.velocity = -2 #Maybe I need a counter that makes him move, idle, and move again
+        elif self.RIGHT_KEY:
+            self.velocity = 2
+
+        self.rect.x += self.velocity
+        self.set_state()
+        self.animate()
+
+    def set_state(self):
+        self.state = "idle"
+        if self.velocity > 0:
+            self.state = "moving_right"
+        elif self.velocity < 0:
+            self.state = "moving_left"
+
+    def animate(self):
+        now = pygame.time.get_ticks() #current amount in milliseconds that passed since game started running
+        if self.state == "idle":
+            if now - self.last_updated > 200: #number can be changed to make anim slow or fast
+                self.last_updated = now
+                self.current_frame = (self.current_frame + 1) % len(self.idle_frames_left)
+                if self.FACING_LEFT:
+                    self.current_image = self.idle_frames_left[self.current_frame]
+                elif not self.FACING_LEFT:
+                    self.current_image = self.idle_frames_right[self.current_frame]
+        else:
+            if now - self.last_updated > 100: #number can be changed to make anim slow or fast
+                self.last_updated = now
+                self.current_frame = (self.current_frame + 1) % len(self.walking_frames_left)
+                if self.state == "moving_left":
+                    self.current_image = self.walking_frames_left[self.current_frame]
+                elif self.state == "moving_right":
+                    self.current_image = self.walking_frames_right[self.current_frame]
+
+
+    def load_frames(self):
+
+        self.idle_frames_left = [pygame.image.load("Timmy_Idle1.png").convert(), 
+                                 pygame.image.load("Timmy_Idle2.png").convert(), 
+                                 pygame.image.load("Timmy_Idle3.png").convert()]
+
+        self.walking_frames_left = [pygame.image.load("Timmy_Walk1.png").convert(), 
+                                    pygame.image.load("Timmy_Walk2.png").convert(), 
+                                    pygame.image.load("Timmy_Walk3.png").convert(), 
+                                    pygame.image.load("Timmy_Walk4.png").convert()]
         
+        self.idle_frames_right = []
+        for frame in self.idle_frames_left:
+            self.idle_frames_right.append(pygame.transform.flip(frame, True, False,))
+
+        self.walking_frames_right = []
+        for frame in self.walking_frames_left:
+            self.walking_frames_right.append(pygame.transform.flip(frame, True, False,))
+        
+
+        
+ 
 #health and hunger bar class that will take timmy's values and display the correct bar 
-
-
-timmy_group = pygame.sprite.Group()
-for i in range(1):
-    timmy_group.add(Timmy)
-
 
 #below is the  display
 pygame.init()
 
+pygame.display.set_caption("Raise Timmy!")
 resoultion = (1980, 1080)
+#canvas = pygame.Surface(resoultion)
 screen = pygame.display.set_mode((resoultion), pygame.RESIZABLE)
+clock = pygame.time.Clock()
+house = pygame.image.load("temp_menu_bg.png").convert() #change to final asset
+running = True
 
-background = pygame.image.load("temp_menu_bg.png") #change to final asset
-screen.blit(background, (0,0))
 
+
+
+##Load pet
+timmy = Pet()
+
+##Game Loop
 running = True
 while running:
-
+    clock.tick(60)
+##Player input
     for event in pygame.event.get():
         if event.type == pygame.QUIT:
             running = False
-
-    #testing out timmy stuff below
-    timmy_group.draw(screen)
-
-    pygame.display.set_caption("Raise Timmy!")
+            ##might remove the below code to move timmy w/ keys, using it to test out sprites
+        if event.type == pygame.KEYDOWN:
+            if event.key == pygame.K_LEFT:
+                timmy.LEFT_KEY, timmy.FACING_LEFT = True, True
+            elif event.key == pygame.K_RIGHT:
+                timmy.RIGHT_KEY, timmy.FACING_LEFT = True, False
+        if event.type == pygame.KEYUP:
+            if event.key == pygame.K_LEFT:
+                timmy.LEFT_KEY = False
+            elif event.key == pygame.K_RIGHT:
+                timmy.RIGHT_KEY = False
+            
+                
+##Update & Animate sprite
+    timmy.update
+##Update window & display
+    screen.blit(house, (0,0))
+    timmy.draw(house)
     pygame.display.flip()
+    
+
+    
     
 pygame.quit()
 
