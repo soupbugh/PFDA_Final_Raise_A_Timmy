@@ -18,7 +18,7 @@ class Pet(pygame.sprite.Sprite):
         self.LEFT_KEY, self.RIGHT_KEY, self.FACING_LEFT = False, False, False
         self.load_frames()
         self.rect = self.idle_frames_left[0].get_rect() #gets rect of one of the sprites
-        self.rect.midbottom = (0, 0) #start position 
+        self.rect.midbottom = (900, 900) #start position 
         self.current_frame = 0
         self.last_updated = 0
         self.velocity = 0
@@ -69,14 +69,14 @@ class Pet(pygame.sprite.Sprite):
 
     def load_frames(self):
 
-        self.idle_frames_left = [pygame.image.load("Timmy_Idle1.png").convert(), 
-                                 pygame.image.load("Timmy_Idle2.png").convert(), 
-                                 pygame.image.load("Timmy_Idle3.png").convert()]
+        self.idle_frames_left = [pygame.image.load("Sprites/Timmy_Idle1.png").convert_alpha(),  
+                                 pygame.image.load("Sprites/Timmy_Idle2.png").convert_alpha(), 
+                                 pygame.image.load("Sprites/Timmy_Idle3.png").convert_alpha()]
 
-        self.walking_frames_left = [pygame.image.load("Timmy_Walk1.png").convert(), 
-                                    pygame.image.load("Timmy_Walk2.png").convert(), 
-                                    pygame.image.load("Timmy_Walk3.png").convert(), 
-                                    pygame.image.load("Timmy_Walk4.png").convert()]
+        self.walking_frames_left = [pygame.image.load("Sprites/Timmy_Walk1.png").convert_alpha(), 
+                                    pygame.image.load("Sprites/Timmy_Walk2.png").convert_alpha(), 
+                                    pygame.image.load("Sprites/Timmy_Walk3.png").convert_alpha(), 
+                                    pygame.image.load("Sprites/Timmy_Walk4.png").convert_alpha()]
         
         self.idle_frames_right = []
         for frame in self.idle_frames_left:
@@ -99,8 +99,8 @@ resoultion = (1980, 1080)
 #canvas = pygame.Surface(resoultion)
 screen = pygame.display.set_mode((resoultion), pygame.RESIZABLE)
 clock = pygame.time.Clock()
-house = pygame.image.load("temp_menu_bg.png").convert() #change to final asset
-running = True
+house = pygame.image.load("backgrounds/Room_Day.png").convert() #change to final asset
+
 
 
 
@@ -127,14 +127,18 @@ while running:
                 timmy.LEFT_KEY = False
             elif event.key == pygame.K_RIGHT:
                 timmy.RIGHT_KEY = False
+                
             
                 
 ##Update & Animate sprite
     timmy.update
+    #timmy.animate
 ##Update window & display
     screen.blit(house, (0,0))
-    timmy.draw(house)
+    #screen.fill((20,50,70))
+    timmy.draw(screen)
     pygame.display.flip()
+
     
 
     
