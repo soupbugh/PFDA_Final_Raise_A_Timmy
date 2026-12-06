@@ -25,17 +25,22 @@ class Pet(pygame.sprite.Sprite):
         self.state = "idle"
         self.current_image = self.idle_frames_left[0]
 
+        self.maxhealth = 16
+        self.currenthealth = self.maxhealth
+        
     def draw(self, display):
         display.blit(self.current_image, self.rect)
 
+    #def health(self):
+        
 
-    def update(self):
+##KEEP def update commented out somehow it makes the animation work 
+    #def update(self):
         self.velocity = 0
         if self.LEFT_KEY: #curently set to when left key is touched, Timmy moves
             self.velocity = -2 #Maybe I need a counter that makes him move, idle, and move again
         elif self.RIGHT_KEY:
             self.velocity = 2
-
         self.rect.x += self.velocity
         self.set_state()
         self.animate()
@@ -65,6 +70,7 @@ class Pet(pygame.sprite.Sprite):
                     self.current_image = self.walking_frames_left[self.current_frame]
                 elif self.state == "moving_right":
                     self.current_image = self.walking_frames_right[self.current_frame]
+        
 
 
     def load_frames(self):
@@ -95,7 +101,7 @@ class Pet(pygame.sprite.Sprite):
 pygame.init()
 
 pygame.display.set_caption("Raise Timmy!")
-resoultion = (1980, 1080)
+resoultion = (1920, 1080)
 #canvas = pygame.Surface(resoultion)
 screen = pygame.display.set_mode((resoultion), pygame.RESIZABLE)
 clock = pygame.time.Clock()
@@ -112,6 +118,7 @@ timmy = Pet()
 running = True
 while running:
     clock.tick(60)
+    
 ##Player input
     for event in pygame.event.get():
         if event.type == pygame.QUIT:
@@ -120,6 +127,7 @@ while running:
         if event.type == pygame.KEYDOWN:
             if event.key == pygame.K_LEFT:
                 timmy.LEFT_KEY, timmy.FACING_LEFT = True, True
+                print("left key pressed")
             elif event.key == pygame.K_RIGHT:
                 timmy.RIGHT_KEY, timmy.FACING_LEFT = True, False
         if event.type == pygame.KEYUP:
@@ -127,7 +135,7 @@ while running:
                 timmy.LEFT_KEY = False
             elif event.key == pygame.K_RIGHT:
                 timmy.RIGHT_KEY = False
-                
+    timmy.animate
             
                 
 ##Update & Animate sprite
@@ -140,12 +148,8 @@ while running:
     pygame.display.flip()
 
     
-
+    
     
     
 pygame.quit()
 
-#I need to create different classes such as 
-#Timmy(health,hunger)
-#Buttons
-#Items?
