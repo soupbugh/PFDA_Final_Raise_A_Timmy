@@ -1,6 +1,10 @@
 import pygame
 
 
+class HealthBar():
+    def __init__(self):
+        pass
+
 class Item():
     def __init__(self, x, y, health, hunger, image_name):
         self.x = x
@@ -15,8 +19,6 @@ class Item():
     def draw(self, display):
         display.blit(self.image, self.rect)
 
-   
-
 #create character class for timmy. he will have values such as health and hunger. if they reach 0 the game ends.
 class Pet(pygame.sprite.Sprite):
 
@@ -26,7 +28,7 @@ class Pet(pygame.sprite.Sprite):
         #self.hunger = hunger
         #starting health and hunger at 16 (max), hunger bar shows its lower by every 1/4. 0 is game over. 
         #hunger and health have to go down naturally. Or if hunger is 0 health goes down quicker. 
-        self.LEFT_KEY, self.RIGHT_KEY, self.FACING_LEFT = False, False, False
+        self.LEFT_KEY, self.RIGHT_KEY, self.FACING_LEFT, self.MOUSE_DOWN = False, False, False, False
         self.load_frames()
         self.rect = self.idle_frames_left[0].get_rect() #gets rect of one of the sprites
         self.rect.midbottom = (900, 900) #start position 
@@ -40,7 +42,7 @@ class Pet(pygame.sprite.Sprite):
         self.current_health = self.max_health
 
         self.max_hunger = hunger
-        self.curennt_hunger = self.max_hunger
+        self.current_hunger = self.max_hunger
         
     def draw(self, display):
         display.blit(self.current_image, self.rect)
@@ -131,6 +133,9 @@ yarn = Item(500, 900, 2, 0, "Sprites/Yarn.png")
 running = True
 while running:
     clock.tick(60)
+
+    #testing health going down over time
+    current_time = pygame.time.get_ticks()
     
 ##Player input
     for event in pygame.event.get():
@@ -152,6 +157,25 @@ while running:
                 timmy.LEFT_KEY = False
             elif event.key == pygame.K_RIGHT:
                 timmy.RIGHT_KEY = False
+
+
+        #Debugging health stuff
+        if event.type == pygame.KEYDOWN:
+            if event.key == pygame.K_0:
+                timmy.current_health -= 1
+        #testing mouse and health going down
+
+        if event.type == pygame.MOUSEBUTTONDOWN:
+            if timmy.rect.collidepoint(event.pos):
+                print("timmy clicked")
+                if timmy.current_health == timmy.max_health:
+                    timmy.current_health += 0 #when timmy is clicked, max health wont go above set amount
+                else:
+                    timmy.current_health += 1
+                print(timmy.current_health)
+        #elif event.type == pygame.MOUSEBUTTONUP:
+
+
     
             
                 
