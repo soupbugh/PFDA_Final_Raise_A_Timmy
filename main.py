@@ -8,15 +8,14 @@ class Item():
         self.health = health
         self.hunger = hunger
         self.image = pygame.image.load(image_name)
+        self.rect = self.image.get_rect()
+        self.rect.midbottom = (x, y)
         
 
     def draw(self, display):
-        display.blit(self.current_image,)
+        display.blit(self.image, self.rect)
 
-    def load_frames(self):
-        self.steak = [pygame.image.load("Sprites/Steak_Full.png").convert_alpha()]
-        self.yarn = [pygame.image.load("Sprites/Yarn.png").convert_alpha()]
-        #in the list, item 0 is full health, last frame is no health 
+   
 
 #create character class for timmy. he will have values such as health and hunger. if they reach 0 the game ends.
 class Pet(pygame.sprite.Sprite):
@@ -125,8 +124,8 @@ house = pygame.image.load("backgrounds/Room_Day.png").convert() #change to final
 timmy = Pet(16,16)
 
 #Load starting Items
-food = Item(200,200,5,5,)
-yarn = Item(500, 200, 2, 0,)
+food = Item(200, 1000, 5, 5, "Sprites/Steak_Full.png")
+yarn = Item(500, 900, 2, 0, "Sprites/Yarn.png")
 
 ##Game Loop
 running = True
@@ -159,7 +158,9 @@ while running:
 
 ##Update window & display
     screen.blit(house, (0,0))
+    yarn.draw(screen)
     timmy.draw(screen)
+    food.draw(screen)
     pygame.display.flip()
 
     
