@@ -105,7 +105,7 @@ class Pet(pygame.sprite.Sprite):
         
 
 
- 
+
 #health and hunger bar class that will take timmy's values and display the correct bar 
 
 #below is the  display
@@ -120,13 +120,23 @@ house = pygame.image.load("backgrounds/Room_Day.png").convert() #change to final
 
 
 
+def capMaxHealth(Item_Health):
+    if timmy.current_health >= timmy.max_health:
+        timmy.current_health == timmy.max_health
+    else:
+        timmy.current_health += Item_Health
 
+def capMaxHunger(Item_Hunger):
+    if timmy.current_hunger >= timmy.max_hunger:
+        timmy.current_hunger == timmy.max_hunger
+    else:
+        timmy.current_hunger += Item_Hunger
 
 ##Load pet
 timmy = Pet(16,16)
 
 #Load starting Items
-food = Item(200, 1000, 5, 5, "Sprites/Steak_Full.png")
+food = Item(200, 1000, 0, 2, "Sprites/Steak_Full.png")
 yarn = Item(500, 900, 2, 0, "Sprites/Yarn.png")
 
 ##Game Loop
@@ -159,23 +169,34 @@ while running:
                 timmy.RIGHT_KEY = False
 
 
-        #Debugging health stuff
+        #Debugging health stuff can remove this later
         if event.type == pygame.KEYDOWN:
             if event.key == pygame.K_0:
                 timmy.current_health -= 1
-        #testing mouse and health going down
+                timmy.current_hunger -= 2
 
+
+        #testing mouse and health going down
         if event.type == pygame.MOUSEBUTTONDOWN:
+
             if timmy.rect.collidepoint(event.pos):
                 print("timmy clicked")
                 if timmy.current_health == timmy.max_health:
                     timmy.current_health += 0 #when timmy is clicked, max health wont go above set amount
                 else:
                     timmy.current_health += 1
-                print(timmy.current_health)
+                #print(timmy.current_health)
+
+            #testing item interaction to health and hunger
+            if food.rect.collidepoint(event.pos):
+                capMaxHealth(food.health)
+                capMaxHunger(food.hunger)
+                #print(f"current health: {timmy.current_health}")
+                #print(f"current hunger: {timmy.current_hunger}")
+            if yarn.rect.collidepoint(event.pos):
+                capMaxHealth(yarn.health)
+                capMaxHunger(yarn.hunger)
         #elif event.type == pygame.MOUSEBUTTONUP:
-
-
     
             
                 
