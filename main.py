@@ -1,15 +1,37 @@
 import pygame
 import random
 
-#class HealthBar():
-    #def __init__(self, x, y, image_name):
-        #self.x = x
-        #self. y = y
-        
-        #self.drawBar()
+class HealthBar():
+    def __init__(self, x, y, healthValue):
+        self.x = x
+        self. y = y
+        self.load_frames()
+        timmy.current_health = healthValue 
+        self.current_frame = self.heart1
+        #self.current_image = self.hearts[0]
+        self.rect= self.heart1.get_rect()
 
-    #def drawBar(self, text, display):
-        #pass
+
+    def drawBar(self, display):
+        if timmy.current_health > timmy.max_health * 3/4:
+            display.blit(self.heart1, self.rect)
+        if timmy.current_health > timmy.max_health * 1/2:
+            display.blit(self.heart2, self.rect)
+        if timmy.current_health > timmy.max_health * 1/4:
+            display.blit(self.heart3, self.rect)
+        if timmy.current_health > 0:
+            display.blit(self.heart4, self.rect)
+        else:
+            display.blit(self.heart5, self.rect)
+        
+            
+
+    def load_frames(self):
+        self.heart1 = pygame.image.load("Sprites/Health1.png").convert_alpha()
+        self.heart2 = pygame.image.load("Sprites/Health2.png").convert_alpha()
+        self.heart3 = pygame.image.load("Sprites/Health3.png").convert_alpha()
+        self.heart4 = pygame.image.load("Sprites/Health4.png").convert_alpha()
+        self.heart5 = pygame.image.load("Sprites/Health5.png").convert_alpha()
 
 class Item():
     def __init__(self, x, y, health, hunger, image_name):
@@ -141,22 +163,24 @@ def capMaxHunger(Item_Hunger):
 #def statsDown():
     
 ##Load pet
-timmy = Pet(16,16)
+timmy = Pet(20,20)
 
 #Load starting Items
 food = Item(200, 1000, 0, 2, "Sprites/Steak_Full.png")
 yarn = Item(500, 900, 2, 0, "Sprites/Yarn.png")
 
+
 #load health and hunger bar
-#health = HealthBar()
+health = HealthBar(100, 200, timmy.current_health)
 
 #custom timer for health to lower
 health_event = pygame.event.custom_type()
-pygame.time.set_timer(health_event, random.randrange(2500, 4000))#event happens every 500 milisecs
+pygame.time.set_timer(health_event, random.randrange(2500, 4000))
 
 hunger_event = pygame.event.custom_type()
 pygame.time.set_timer(hunger_event, random.randrange(2000, 3500))
 
+velocity = pygame.math.Vector2(0,0)
 ##Game Loop
 running = True
 while running:
@@ -166,7 +190,6 @@ while running:
     
 ##Player input
     for event in pygame.event.get():
-#testing health going down over time
         if event.type == health_event:
                 timmy.current_health += -1
 
@@ -201,26 +224,28 @@ while running:
 
 
         #testing mouse and health going down
+        
+        
         if event.type == pygame.MOUSEBUTTONDOWN:
 
             if timmy.rect.collidepoint(event.pos):
+            
                 print("timmy clicked")
                 if timmy.current_health == timmy.max_health:
                     timmy.current_health += 0 #when timmy is clicked, max health wont go above set amount
                 else:
                     timmy.current_health += 1
-                #print(timmy.current_health)
 
             #testing item interaction to health and hunger
             if food.rect.collidepoint(event.pos):
                 capMaxHealth(food.health)
                 capMaxHunger(food.hunger)
-                #print(f"current health: {timmy.current_health}")
-                #print(f"current hunger: {timmy.current_hunger}")
+                
             if yarn.rect.collidepoint(event.pos):
                 capMaxHealth(yarn.health)
                 capMaxHunger(yarn.hunger)
         #elif event.type == pygame.MOUSEBUTTONUP:
+            
     
             
                 
@@ -230,10 +255,11 @@ while running:
     yarn.draw(screen)
     timmy.draw(screen)
     food.draw(screen)
+    health.drawBar(screen)
 
     ##temp health and hunger values 
     font = pygame.font.SysFont("Arial", 40)
-    text_color = (0, 0, 0)
+    text_color = (0, 255, 0)
     temp_text = font.render(f"Health: {timmy.current_health} Hunger: {timmy.current_hunger}", True, text_color)
     screen.blit(temp_text, (0,0))
     pygame.display.flip()
