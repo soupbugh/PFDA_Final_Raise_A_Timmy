@@ -170,10 +170,11 @@ pygame.display.set_caption("Raise Timmy!")
 resoultion = (1920, 1080)
 font_small = pygame.font.SysFont("Arial", 40)
 font_big = pygame.font.SysFont("Arial", 100)
-text_color = (0, 255, 0)
+text_color = (0, 0, 0)
 screen = pygame.display.set_mode((resoultion), pygame.RESIZABLE)
 clock = pygame.time.Clock()
-switch_flip = -1 #-1 is false, 1 is true
+switch_flip = -1
+current_day = 1
 game_over = False
 
 #Background Images 
@@ -215,6 +216,9 @@ pygame.time.set_timer(health_event, random.randrange(2500, 4000))
 hunger_event = pygame.event.custom_type()
 pygame.time.set_timer(hunger_event, random.randrange(2000, 3500))
 
+days_event = pygame.event.custom_type()
+pygame.time.set_timer(days_event, 20000) #20 secs = 1 day
+
 def check_game_over(health, hunger, game_over):
     if (health <= 0 or hunger <= 0) and game_over == False:
         game_over = True
@@ -226,6 +230,7 @@ while running:
     clock.tick(60)
     current_time = pygame.time.get_ticks()
     game_over = check_game_over(timmy.current_health, timmy.current_hunger, game_over)
+
     
 ##Player input
     for event in pygame.event.get():
@@ -234,6 +239,9 @@ while running:
 
         if event.type == hunger_event:
                 timmy.current_hunger += -1
+
+        if event.type == days_event:
+                current_day += 1
         
         if event.type == pygame.QUIT:
             running = False
@@ -310,9 +318,12 @@ while running:
     #screen.blit(night_overlay, (0,0),None,3)
 
     ##temp health and hunger values 
-    temp_text = font_small.render(f"Health: {timmy.current_health} Hunger: {timmy.current_hunger}", True, text_color)
-    screen.blit(temp_text, (0,0))
+    temp_text = font_small.render(f"Day {current_day}", True, text_color)
+    screen.blit(temp_text, (1800,20))
+
     if switch_flip == 1:
+        switch_off = pygame.image.load("Sprites/Light_Off.png").convert_alpha()
+        screen.blit(switch_off, light_switch.rect.topleft)
         screen.blit(night_overlay, (0,0),None,3)
 
     if game_over:
