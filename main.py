@@ -1,9 +1,15 @@
 import pygame
+import random
 
+#class HealthBar():
+    #def __init__(self, x, y, image_name):
+        #self.x = x
+        #self. y = y
+        
+        #self.drawBar()
 
-class HealthBar():
-    def __init__(self):
-        pass
+    #def drawBar(self, text, display):
+        #pass
 
 class Item():
     def __init__(self, x, y, health, hunger, image_name):
@@ -132,6 +138,8 @@ def capMaxHunger(Item_Hunger):
     else:
         timmy.current_hunger += Item_Hunger
 
+#def statsDown():
+    
 ##Load pet
 timmy = Pet(16,16)
 
@@ -139,16 +147,32 @@ timmy = Pet(16,16)
 food = Item(200, 1000, 0, 2, "Sprites/Steak_Full.png")
 yarn = Item(500, 900, 2, 0, "Sprites/Yarn.png")
 
+#load health and hunger bar
+#health = HealthBar()
+
+#custom timer for health to lower
+health_event = pygame.event.custom_type()
+pygame.time.set_timer(health_event, random.randrange(2500, 4000))#event happens every 500 milisecs
+
+hunger_event = pygame.event.custom_type()
+pygame.time.set_timer(hunger_event, random.randrange(2000, 3500))
+
 ##Game Loop
 running = True
 while running:
     clock.tick(60)
-
-    #testing health going down over time
     current_time = pygame.time.get_ticks()
+    
     
 ##Player input
     for event in pygame.event.get():
+#testing health going down over time
+        if event.type == health_event:
+                timmy.current_health += -1
+
+        if event.type == hunger_event:
+                timmy.current_hunger += -1
+        
         if event.type == pygame.QUIT:
             running = False
         if event.type == pygame.KEYDOWN:
@@ -206,6 +230,12 @@ while running:
     yarn.draw(screen)
     timmy.draw(screen)
     food.draw(screen)
+
+    ##temp health and hunger values 
+    font = pygame.font.SysFont("Arial", 40)
+    text_color = (0, 0, 0)
+    temp_text = font.render(f"Health: {timmy.current_health} Hunger: {timmy.current_hunger}", True, text_color)
+    screen.blit(temp_text, (0,0))
     pygame.display.flip()
 
     
