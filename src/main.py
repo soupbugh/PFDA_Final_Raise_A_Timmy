@@ -173,11 +173,14 @@ font_big = pygame.font.SysFont("Arial", 100)
 text_color = (0, 255, 0)
 screen = pygame.display.set_mode((resoultion), pygame.RESIZABLE)
 clock = pygame.time.Clock()
+switch_flip = -1 #-1 is false, 1 is true
 game_over = False
 
 #Background Images 
-house = pygame.image.load("backgrounds/Room_Day.png").convert() 
-over_screen = pygame.image.load("backgrounds/temp_gameOver.png").convert() 
+house_day = pygame.image.load("backgrounds/Room_Day.png").convert() 
+house_night = pygame.image.load("backgrounds/Room_Night.png").convert() 
+over_screen = pygame.image.load("backgrounds/temp_gameOver.png").convert() #Change to final Version
+night_overlay = pygame.image.load("backgrounds/Night_Overlay.png")
 
 
 def capMaxHealth(Item_Health):
@@ -198,6 +201,7 @@ timmy = Pet(20,20)
 #Load starting Items
 food = Item(200, 1000, 0, 2, "Sprites/Steak_Full.png")
 yarn = Item(500, 900, 2, 0, "Sprites/Yarn.png")
+light_switch = Item(120, 530, 0, 0, "Sprites/Light_On.png")
 
 
 #load health and hunger bar
@@ -269,8 +273,6 @@ while running:
                     timmy.current_health += 0 #when timmy is clicked, max health wont go above set amount
                 else:
                     timmy.current_health += 1
-            if food.rect.collidepoint(event.pos):
-                pygame.Surface.fill((255,5,5))
 
             #testing item interaction to health and hunger
             if food.rect.collidepoint(event.pos):
@@ -280,6 +282,10 @@ while running:
             if yarn.rect.collidepoint(event.pos):
                 capMaxHealth(yarn.health)
                 capMaxHunger(yarn.hunger)
+
+            if light_switch.rect.collidepoint(event.pos):
+                switch_flip *= -1
+
         #elif event.type == pygame.MOUSEBUTTONUP:
 
         
@@ -289,18 +295,28 @@ while running:
                 
 
 ##Update window & display
-    screen.blit(house, (0,0))
+    def current_bg(x): 
+        screen.blit(x, (0,0))
+    current_bg(house_day)
+    if switch_flip == 1:
+        current_bg(house_night)
+    #screen.blit(house, (0,0))
+    light_switch.draw(screen)
     yarn.draw(screen)
     timmy.draw(screen)
     food.draw(screen)
     health.drawBar(screen)
     hunger.drawBar(screen)
+    #screen.blit(night_overlay, (0,0),None,3)
 
     ##temp health and hunger values 
     temp_text = font_small.render(f"Health: {timmy.current_health} Hunger: {timmy.current_hunger}", True, text_color)
     screen.blit(temp_text, (0,0))
+    if switch_flip == 1:
+        screen.blit(night_overlay, (0,0),None,3)
 
     if game_over:
+        pygame.time.wait(100)
         screen.blit(over_screen, (0,0))
         game_over_text = font_big.render("GAME OVER", True, (255,0,0), (0,0,0))
         screen.blit(game_over_text, (960,540))
