@@ -3,13 +3,12 @@ import random
 
 class HealthBar():
     def __init__(self, x, y, healthValue):
-        self.x = x
-        self. y = y
         self.load_frames()
         timmy.current_health = healthValue 
         self.current_frame = self.heart1
-        #self.current_image = self.hearts[0]
         self.rect= self.heart1.get_rect()
+        self.rect.x = x
+        self.rect.y = y
 
 
     def drawBar(self, display):
@@ -33,6 +32,36 @@ class HealthBar():
         self.heart4 = pygame.image.load("Sprites/Health4.png").convert_alpha()
         self.heart5 = pygame.image.load("Sprites/Health5.png").convert_alpha()
 
+class HungerBar():
+    def __init__(self, x, y, hungerValue):
+        self.load_frames()
+        timmy.current_health = hungerValue 
+        self.current_frame = self.hunger1
+        self.rect= self.hunger1.get_rect()
+        self.rect.x = x
+        self.rect.y = y
+        
+    def drawBar(self, display):
+        if timmy.current_hunger > timmy.max_hunger * 3/4:
+            display.blit(self.hunger1, self.rect)
+        if timmy.current_hunger > timmy.max_hunger * 1/2:
+                display.blit(self.hunger2, self.rect)
+        if timmy.current_hunger > timmy.max_hunger * 1/4:
+            display.blit(self.hunger3, self.rect)
+        if timmy.current_hunger > 0:
+            display.blit(self.hunger4, self.rect)
+        else:
+            display.blit(self.hunger5, self.rect)
+                    
+                        
+            
+    def load_frames(self):
+        self.hunger1 = pygame.image.load("Sprites/Hunger1.png").convert_alpha()
+        self.hunger2 = pygame.image.load("Sprites/Hunger2.png").convert_alpha()
+        self.hunger3 = pygame.image.load("Sprites/Hunger3.png").convert_alpha()
+        self.hunger4 = pygame.image.load("Sprites/Hunger4.png").convert_alpha()
+        self.hunger5 = pygame.image.load("Sprites/Hunger5.png").convert_alpha()
+    
 class Item():
     def __init__(self, x, y, health, hunger, image_name):
         self.x = x
@@ -47,7 +76,6 @@ class Item():
     def draw(self, display):
         display.blit(self.image, self.rect)
 
-#create character class for timmy. he will have values such as health and hunger. if they reach 0 the game ends.
 class Pet(pygame.sprite.Sprite):
 
     def __init__(self, health, hunger):
@@ -133,7 +161,6 @@ class Pet(pygame.sprite.Sprite):
         
 
 
-
 #health and hunger bar class that will take timmy's values and display the correct bar 
 
 #below is the  display
@@ -141,11 +168,16 @@ pygame.init()
 
 pygame.display.set_caption("Raise Timmy!")
 resoultion = (1920, 1080)
-#canvas = pygame.Surface(resoultion)
+font_small = pygame.font.SysFont("Arial", 40)
+font_big = pygame.font.SysFont("Arial", 100)
+text_color = (0, 255, 0)
 screen = pygame.display.set_mode((resoultion), pygame.RESIZABLE)
 clock = pygame.time.Clock()
-house = pygame.image.load("backgrounds/Room_Day.png").convert() #change to final asset
+game_over = False
 
+#Background Images 
+house = pygame.image.load("backgrounds/Room_Day.png").convert() 
+over_screen = pygame.image.load("backgrounds/temp_gameOver.png").convert() 
 
 
 def capMaxHealth(Item_Health):
@@ -159,8 +191,6 @@ def capMaxHunger(Item_Hunger):
         timmy.current_hunger == timmy.max_hunger
     else:
         timmy.current_hunger += Item_Hunger
-
-#def statsDown():
     
 ##Load pet
 timmy = Pet(20,20)
@@ -171,7 +201,8 @@ yarn = Item(500, 900, 2, 0, "Sprites/Yarn.png")
 
 
 #load health and hunger bar
-health = HealthBar(100, 200, timmy.current_health)
+health = HealthBar(20, 30, timmy.current_health)
+hunger = HungerBar(200, 30, timmy.current_hunger)
 
 #custom timer for health to lower
 health_event = pygame.event.custom_type()
@@ -180,13 +211,17 @@ pygame.time.set_timer(health_event, random.randrange(2500, 4000))
 hunger_event = pygame.event.custom_type()
 pygame.time.set_timer(hunger_event, random.randrange(2000, 3500))
 
-velocity = pygame.math.Vector2(0,0)
+def check_game_over(health, hunger, game_over):
+    if (health <= 0 or hunger <= 0) and game_over == False:
+        game_over = True
+    return game_over
+#velocity = pygame.math.Vector2(0,0)
 ##Game Loop
 running = True
 while running:
     clock.tick(60)
     current_time = pygame.time.get_ticks()
-    
+    game_over = check_game_over(timmy.current_health, timmy.current_hunger, game_over)
     
 ##Player input
     for event in pygame.event.get():
@@ -199,7 +234,7 @@ while running:
         if event.type == pygame.QUIT:
             running = False
         if event.type == pygame.KEYDOWN:
-            if event.key == pygame.K_TAB:
+            if event.key == pygame.K_ESCAPE:
                 running = False #press Tab to quit 
 
             ##might remove the below code to move timmy w/ keys, using it to test out sprites
@@ -216,25 +251,26 @@ while running:
                 timmy.RIGHT_KEY = False
 
 
-        #Debugging health stuff can remove this later
+        #Press 9 to lower health
+        if event.type == pygame.KEYDOWN:
+            if event.key == pygame.K_9:
+                timmy.current_health -= 1
+
+        #Press 0 to lower hunger
         if event.type == pygame.KEYDOWN:
             if event.key == pygame.K_0:
-                timmy.current_health -= 1
-                timmy.current_hunger -= 2
+                timmy.current_hunger -= 1
 
-
-        #testing mouse and health going down
-        
         
         if event.type == pygame.MOUSEBUTTONDOWN:
 
             if timmy.rect.collidepoint(event.pos):
-            
-                print("timmy clicked")
                 if timmy.current_health == timmy.max_health:
                     timmy.current_health += 0 #when timmy is clicked, max health wont go above set amount
                 else:
                     timmy.current_health += 1
+            if food.rect.collidepoint(event.pos):
+                pygame.Surface.fill((255,5,5))
 
             #testing item interaction to health and hunger
             if food.rect.collidepoint(event.pos):
@@ -245,6 +281,8 @@ while running:
                 capMaxHealth(yarn.health)
                 capMaxHunger(yarn.hunger)
         #elif event.type == pygame.MOUSEBUTTONUP:
+
+        
             
     
             
@@ -256,12 +294,16 @@ while running:
     timmy.draw(screen)
     food.draw(screen)
     health.drawBar(screen)
+    hunger.drawBar(screen)
 
     ##temp health and hunger values 
-    font = pygame.font.SysFont("Arial", 40)
-    text_color = (0, 255, 0)
-    temp_text = font.render(f"Health: {timmy.current_health} Hunger: {timmy.current_hunger}", True, text_color)
+    temp_text = font_small.render(f"Health: {timmy.current_health} Hunger: {timmy.current_hunger}", True, text_color)
     screen.blit(temp_text, (0,0))
+
+    if game_over:
+        screen.blit(over_screen, (0,0))
+        game_over_text = font_big.render("GAME OVER", True, (255,0,0), (0,0,0))
+        screen.blit(game_over_text, (960,540))
     pygame.display.flip()
 
     
