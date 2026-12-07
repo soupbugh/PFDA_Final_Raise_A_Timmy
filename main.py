@@ -144,7 +144,7 @@ resoultion = (1920, 1080)
 #canvas = pygame.Surface(resoultion)
 screen = pygame.display.set_mode((resoultion), pygame.RESIZABLE)
 clock = pygame.time.Clock()
-house = pygame.image.load("backgrounds/Room_Day.png").convert() #change to final asset
+house = pygame.image.load("Backgrounds/Room_Day.png").convert() #change to final asset
 
 
 
