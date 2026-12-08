@@ -78,15 +78,10 @@ class Item():
 
 class Pet(pygame.sprite.Sprite):
 
-    def __init__(self, health, hunger):
-        #self.size = size
-        #self.health = health
-        #self.hunger = hunger
-        #starting health and hunger at 16 (max), hunger bar shows its lower by every 1/4. 0 is game over. 
-        #hunger and health have to go down naturally. Or if hunger is 0 health goes down quicker. 
+    def __init__(self, health, hunger): 
         self.LEFT_KEY, self.RIGHT_KEY, self.FACING_LEFT, self.MOUSE_DOWN = False, False, False, False
         self.load_frames()
-        self.rect = self.idle_frames_left[0].get_rect() #gets rect of one of the sprites
+        self.rect = self.idle_frames_left[0].get_rect()
         self.rect.midbottom = (900, 900) #start position 
         self.current_frame = 0
         self.last_updated = 0
@@ -104,8 +99,8 @@ class Pet(pygame.sprite.Sprite):
         display.blit(self.current_image, self.rect)
 
         self.velocity = 0
-        if self.LEFT_KEY: #curently set to when left key is touched, Timmy moves
-            self.velocity = -2 #Maybe I need a counter that makes him move, idle, and move again
+        if self.LEFT_KEY: #curently set to when arrow key is touched, Timmy moves
+            self.velocity = -2 
         elif self.RIGHT_KEY:
             self.velocity = 2 #changing number increases or decreases walk speed
         self.rect.x += self.velocity
@@ -120,7 +115,7 @@ class Pet(pygame.sprite.Sprite):
             self.state = "moving_left"
 
     def animate(self):
-        now = pygame.time.get_ticks() #current amount in milliseconds that passed since game started running
+        now = pygame.time.get_ticks()
         if self.state == "idle":
             if now - self.last_updated > 200: #number can be changed to make anim slow or fast
                 self.last_updated = now
@@ -160,10 +155,7 @@ class Pet(pygame.sprite.Sprite):
             self.walking_frames_right.append(pygame.transform.flip(frame, True, False,))
         
 
-
-#health and hunger bar class that will take timmy's values and display the correct bar 
-
-#below is the  display
+### DISPLAY ###
 pygame.init()
 
 pygame.display.set_caption("Raise Timmy!")
@@ -178,20 +170,18 @@ switch_flip = -1
 box_open = -1
 current_day = 1
 game_over = False
-#pygame.mouse.set_cursor(*pygame.cursors.Cursor(pygame.SYSTEM_CURSOR_HAND))
+pygame.mouse.set_cursor(*pygame.cursors.Cursor(pygame.SYSTEM_CURSOR_HAND))
 
-##Load pet
+### Load Pet ###
 timmy = Pet(20,20)
 
-#Background Images 
+### Background Images ###
 house_day = pygame.image.load("backgrounds/Room_Day.png").convert() 
 house_night = pygame.image.load("backgrounds/Room_Night.png").convert() 
 over_screen = pygame.image.load("backgrounds/Game_Over_BG.png").convert()
 night_overlay = pygame.image.load("backgrounds/Night_Overlay.png")
 
-#Music and SFX
-#pygame.mixer_music.load("music/timmy_happy_music.MP3")
-#pygame.mixer_music.play(-1, 0.0)
+### Music and SFX ###
 happy_music = pygame.mixer.Sound("music/timmy_happy_music.MP3")
 hurt_music = pygame.mixer.Sound("music/timmy_hurt_music.MP3")
 switch_sfx = pygame.mixer.Sound("music/switch_sfx.MP3")
@@ -201,16 +191,12 @@ yarnball_sfx = pygame.mixer.Sound("music/yarn_sfx.MP3")
 box_sfx = pygame.mixer.Sound("music/box_sfx.MP3")
 
 happy_music.play(-1)
-#hurt_music.play(-1)
 volume_happy = 0.15
 volume_hurt = 0.15
 happy_music.set_volume(volume_happy)
 hurt_music.set_volume(volume_hurt)
-#if timmy.current_health < 5:
-    #happy_music.set_volume(0)
-    #happy_music.stop()
 
-
+### Capping Max Stats ###
 def capMaxHealth(Item_Health):
     if timmy.current_health >= timmy.max_health:
         timmy.current_health == timmy.max_health
@@ -224,18 +210,18 @@ def capMaxHunger(Item_Hunger):
         timmy.current_hunger += Item_Hunger
     
 
-#Load starting Items
+### Load Starting Items ###
 food = Item(200, 1000, 0, 2, "Sprites/Steak_Full.png")
 yarn = Item(500, 900, 2, 0, "Sprites/Yarn.png")
 light_switch = Item(120, 530, 0, 0, "Sprites/Light_On.png")
 box = Item(1690,1080,0,0,"Sprites/Box_Shop.png")
 
 
-#load health and hunger bar
+### Load Stat Bars ###
 health = HealthBar(20, 30, timmy.current_health)
 hunger = HungerBar(200, 30, timmy.current_hunger)
 
-#custom timer for health to lower
+### Custom Events ###
 health_event = pygame.event.custom_type()
 pygame.time.set_timer(health_event, random.randrange(2500, 4000))
 
@@ -251,16 +237,16 @@ def check_game_over(health, hunger, game_over):
         happy_music.stop()
         hurt_music.play()
     return game_over
-#velocity = pygame.math.Vector2(0,0)
 
-##Game Loop
+
+### GAME LOOP ###
 running = True
 while running:
     clock.tick(60)
     current_time = pygame.time.get_ticks()
     game_over = check_game_over(timmy.current_health, timmy.current_hunger, game_over)
     
-##Player input
+## Player Input ###
     for event in pygame.event.get():
         if event.type == health_event:
                 timmy.current_health += -1
@@ -314,7 +300,6 @@ while running:
             #testing item interaction to health and hunger
             if food.rect.collidepoint(event.pos):
                 eating_sfx.play()
-                pygame.mouse.set_cursor(*pygame.cursors.Cursor(pygame.SYSTEM_CURSOR_HAND))
                 capMaxHealth(food.health)
                 capMaxHunger(food.hunger)
                 
@@ -329,23 +314,15 @@ while running:
 
             if box.rect.collidepoint(event.pos):
                 box_open *= -1
-                box_sfx.play()
+                box_sfx.play()  
 
-        #elif event.type == pygame.MOUSEBUTTONUP:
-
-        
-            
-    
-            
-                
-
-##Update window & display
+### Update Window and Display ###
     def current_bg(x): 
         screen.blit(x, (0,0))
     current_bg(house_day)
     if switch_flip == 1:
         current_bg(house_night)
-    #screen.blit(house, (0,0))
+    
     light_switch.draw(screen)
     yarn.draw(screen)
     timmy.draw(screen)
@@ -353,12 +330,9 @@ while running:
     box.draw(screen)
     health.drawBar(screen)
     hunger.drawBar(screen)
-    #screen.blit(night_overlay, (0,0),None,3)
-
-    ##temp health and hunger values 
+ 
     day_text = font_small.render(f"Day {current_day}", True, text_color)
     screen.blit(day_text, (1700,20))
-
 
     if switch_flip == 1:
         switch_off = pygame.image.load("Sprites/Light_Off.png").convert_alpha()
