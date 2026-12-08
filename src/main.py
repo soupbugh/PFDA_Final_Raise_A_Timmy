@@ -174,14 +174,38 @@ text_color = (0, 0, 0)
 screen = pygame.display.set_mode((resoultion), pygame.RESIZABLE)
 clock = pygame.time.Clock()
 switch_flip = -1
+box_open = -1
 current_day = 1
 game_over = False
+
+##Load pet
+timmy = Pet(20,20)
 
 #Background Images 
 house_day = pygame.image.load("backgrounds/Room_Day.png").convert() 
 house_night = pygame.image.load("backgrounds/Room_Night.png").convert() 
 over_screen = pygame.image.load("backgrounds/temp_gameOver.png").convert() #Change to final Version
 night_overlay = pygame.image.load("backgrounds/Night_Overlay.png")
+
+#Music and SFX
+#pygame.mixer_music.load("music/timmy_happy_music.MP3")
+#pygame.mixer_music.play(-1, 0.0)
+happy_music = pygame.mixer.Sound("music/timmy_happy_music.MP3")
+hurt_music = pygame.mixer.Sound("music/timmy_hurt_music.MP3")
+switch_sfx = pygame.mixer.Sound("music/switch_sfx.MP3")
+petting_sfx = pygame.mixer.Sound("music/petting_sfx.MP3")
+eating_sfx = pygame.mixer.Sound("music/eating_sfx.MP3")
+yarnball_sfx = pygame.mixer.Sound("music/yarn_sfx.MP3")
+
+happy_music.play(-1)
+#hurt_music.play(-1)
+volume_happy = 0.15
+volume_hurt = 0.15
+happy_music.set_volume(volume_happy)
+hurt_music.set_volume(volume_hurt)
+#if timmy.current_health < 5:
+    #happy_music.set_volume(0)
+    #happy_music.stop()
 
 
 def capMaxHealth(Item_Health):
@@ -196,13 +220,12 @@ def capMaxHunger(Item_Hunger):
     else:
         timmy.current_hunger += Item_Hunger
     
-##Load pet
-timmy = Pet(20,20)
 
 #Load starting Items
 food = Item(200, 1000, 0, 2, "Sprites/Steak_Full.png")
 yarn = Item(500, 900, 2, 0, "Sprites/Yarn.png")
 light_switch = Item(120, 530, 0, 0, "Sprites/Light_On.png")
+box = Item(1690,1080,0,0,"Sprites/Box_Shop.png")
 
 
 #load health and hunger bar
@@ -222,15 +245,17 @@ pygame.time.set_timer(days_event, 20000) #20 secs = 1 day
 def check_game_over(health, hunger, game_over):
     if (health <= 0 or hunger <= 0) and game_over == False:
         game_over = True
+        happy_music.stop()
+        hurt_music.play()
     return game_over
 #velocity = pygame.math.Vector2(0,0)
+
 ##Game Loop
 running = True
 while running:
     clock.tick(60)
     current_time = pygame.time.get_ticks()
     game_over = check_game_over(timmy.current_health, timmy.current_hunger, game_over)
-
     
 ##Player input
     for event in pygame.event.get():
@@ -277,6 +302,7 @@ while running:
         if event.type == pygame.MOUSEBUTTONDOWN:
 
             if timmy.rect.collidepoint(event.pos):
+                petting_sfx.play()
                 if timmy.current_health == timmy.max_health:
                     timmy.current_health += 0 #when timmy is clicked, max health wont go above set amount
                 else:
@@ -284,15 +310,21 @@ while running:
 
             #testing item interaction to health and hunger
             if food.rect.collidepoint(event.pos):
+                eating_sfx.play()
                 capMaxHealth(food.health)
                 capMaxHunger(food.hunger)
                 
             if yarn.rect.collidepoint(event.pos):
+                yarnball_sfx.play()
                 capMaxHealth(yarn.health)
                 capMaxHunger(yarn.hunger)
 
             if light_switch.rect.collidepoint(event.pos):
                 switch_flip *= -1
+                switch_sfx.play()
+
+            if box.rect.collidepoint(event.pos):
+                box_open *= -1
 
         #elif event.type == pygame.MOUSEBUTTONUP:
 
@@ -313,6 +345,7 @@ while running:
     yarn.draw(screen)
     timmy.draw(screen)
     food.draw(screen)
+    box.draw(screen)
     health.drawBar(screen)
     hunger.drawBar(screen)
     #screen.blit(night_overlay, (0,0),None,3)
@@ -321,21 +354,25 @@ while running:
     temp_text = font_small.render(f"Day {current_day}", True, text_color)
     screen.blit(temp_text, (1800,20))
 
+
     if switch_flip == 1:
         switch_off = pygame.image.load("Sprites/Light_Off.png").convert_alpha()
         screen.blit(switch_off, light_switch.rect.topleft)
         screen.blit(night_overlay, (0,0),None,3)
 
+    if box_open == 1:
+        shop_note = pygame.image.load("Sprites/Shop_Note.png").convert_alpha()
+        screen.blit(shop_note)
+    
     if game_over:
         pygame.time.wait(100)
+        switch_sfx.stop()
+        petting_sfx.stop()
+        eating_sfx.stop()
+        yarnball_sfx.stop()
         screen.blit(over_screen, (0,0))
         game_over_text = font_big.render("GAME OVER", True, (255,0,0), (0,0,0))
         screen.blit(game_over_text, (960,540))
     pygame.display.flip()
 
-    
-    
-    
-    
 pygame.quit()
-
