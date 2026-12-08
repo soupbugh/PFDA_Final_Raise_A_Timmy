@@ -168,8 +168,9 @@ pygame.init()
 
 pygame.display.set_caption("Raise Timmy!")
 resoultion = (1920, 1080)
-font_small = pygame.font.SysFont("Arial", 40)
-font_big = pygame.font.SysFont("Arial", 100)
+font_small = pygame.font.SysFont("forte", 60)
+font_med = pygame.font.SysFont("msgothic", 70)
+font_big = pygame.font.SysFont("rockwellextra", 100)
 text_color = (0, 0, 0)
 screen = pygame.display.set_mode((resoultion), pygame.RESIZABLE)
 clock = pygame.time.Clock()
@@ -177,6 +178,7 @@ switch_flip = -1
 box_open = -1
 current_day = 1
 game_over = False
+#pygame.mouse.set_cursor(*pygame.cursors.Cursor(pygame.SYSTEM_CURSOR_HAND))
 
 ##Load pet
 timmy = Pet(20,20)
@@ -184,7 +186,7 @@ timmy = Pet(20,20)
 #Background Images 
 house_day = pygame.image.load("backgrounds/Room_Day.png").convert() 
 house_night = pygame.image.load("backgrounds/Room_Night.png").convert() 
-over_screen = pygame.image.load("backgrounds/temp_gameOver.png").convert() #Change to final Version
+over_screen = pygame.image.load("backgrounds/Game_Over_BG.png").convert()
 night_overlay = pygame.image.load("backgrounds/Night_Overlay.png")
 
 #Music and SFX
@@ -196,6 +198,7 @@ switch_sfx = pygame.mixer.Sound("music/switch_sfx.MP3")
 petting_sfx = pygame.mixer.Sound("music/petting_sfx.MP3")
 eating_sfx = pygame.mixer.Sound("music/eating_sfx.MP3")
 yarnball_sfx = pygame.mixer.Sound("music/yarn_sfx.MP3")
+box_sfx = pygame.mixer.Sound("music/box_sfx.MP3")
 
 happy_music.play(-1)
 #hurt_music.play(-1)
@@ -311,6 +314,7 @@ while running:
             #testing item interaction to health and hunger
             if food.rect.collidepoint(event.pos):
                 eating_sfx.play()
+                pygame.mouse.set_cursor(*pygame.cursors.Cursor(pygame.SYSTEM_CURSOR_HAND))
                 capMaxHealth(food.health)
                 capMaxHunger(food.hunger)
                 
@@ -325,6 +329,7 @@ while running:
 
             if box.rect.collidepoint(event.pos):
                 box_open *= -1
+                box_sfx.play()
 
         #elif event.type == pygame.MOUSEBUTTONUP:
 
@@ -351,8 +356,8 @@ while running:
     #screen.blit(night_overlay, (0,0),None,3)
 
     ##temp health and hunger values 
-    temp_text = font_small.render(f"Day {current_day}", True, text_color)
-    screen.blit(temp_text, (1800,20))
+    day_text = font_small.render(f"Day {current_day}", True, text_color)
+    screen.blit(day_text, (1700,20))
 
 
     if switch_flip == 1:
@@ -366,13 +371,20 @@ while running:
     
     if game_over:
         pygame.time.wait(100)
-        switch_sfx.stop()
-        petting_sfx.stop()
-        eating_sfx.stop()
-        yarnball_sfx.stop()
+        switch_sfx.set_volume(0)
+        petting_sfx.set_volume(0)
+        eating_sfx.set_volume(0)
+        yarnball_sfx.set_volume(0)
+        box_sfx.set_volume(0)
         screen.blit(over_screen, (0,0))
-        game_over_text = font_big.render("GAME OVER", True, (255,0,0), (0,0,0))
-        screen.blit(game_over_text, (960,540))
+        game_over_text = font_big.render("GAME OVER", True, (255,0,0))
+        message_list = ["Don't ForgEt T!mmY", "D0n'T forGet tiMmy", "doN't foRgET TImMy", "dOn'T FOrgeT timMy"]
+        message_text = font_med.render(message_list[random.randrange(0, len(message_list))], True, (255,0,0))
+        message_text2 = font_med.render("Press ESC \n to quit", True, (255,0,0))
+        screen.blit(game_over_text, (580,5))
+        screen.blit(message_text, (580,950))
+        screen.blit(message_text2, (20,920))
+
     pygame.display.flip()
 
 pygame.quit()
