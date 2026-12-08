@@ -1,4 +1,4 @@
-# PFDA_Final_Project
+# Raise a Timmy!
 ![src/Sprites/Timmy_Idle3.png](https://raw.githubusercontent.com/soupbugh/PFDA_Final_Raise_A_Timmy/refs/heads/main/src/Sprites/Timmy_Idle3.png)
 ## Description
 Congrats! A strange, lovable pet has wandered into your hands. It's now your goal to feed and take care of this creature you've decided to name "Timmy".\
